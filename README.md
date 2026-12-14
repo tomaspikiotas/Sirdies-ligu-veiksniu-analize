@@ -4,7 +4,7 @@ Tikrinamos dviejų rūšių hipotezės:
 - hipotezė apie dviejų imčių vidurkių lygybę, pavyzdžiui, reikėjo išsiaiškinti, ar amžiaus vidurkiai tarp vyrų ir moterų sutampa; šiam faktui patikrinti nesunku realizuoti Stjudento t testą dviem imtims; 
 - hipotezė apie požymių nepriklausomumą, pavyzdžiui, reikėjo patikrinti, ar sergamumas širdies ligomis priklauso nuo paciento lyties; tokioms hipotezėms buvo pritaikytas chi-kvadrato testas.
 
-Skačiavimams atlikti buvo naudojama programavimo kalba „R“, tačiau svarbu paminėti, kad šiame projekte ne tik pritaikomos „R“ funkcijos, gaunami rezultatai ir suformuluojamos išvados. Tai atliekama tik išsamiai aprašius teoriją apie hipotezių tikrinimą. Teorinėje dalyje galima rasti nemažai informacijos, kaip tikrinti vieno ar kito tipo hipotezę: kokią statistiką reikia apskčiuoti ir kodėl, kokiais būdais galima priimti ar atmesti hipotezę ir panašiai. Siekiant parodyti teorijos ir praktikos ryšį hipotezės buvo patikrintos dviem būdais: 
+Skačiavimams atlikti buvo naudojama programavimo kalba „R“, tačiau svarbu paminėti, kad šiame projekte ne tik pritaikomos „R“ funkcijos, gaunami rezultatai ir suformuluojamos išvados. Tai atliekama tik išsamiai aprašius teoriją apie hipotezių tikrinimą. Teorinėje dalyje galima rasti nemažai informacijos, kaip tikrinti vieno ar kito tipo hipotezę: kokią statistiką reikia apskaičiuoti ir kodėl, kokiais būdais galima priimti ar atmesti hipotezę ir panašiai. Siekiant parodyti teorijos ir praktikos ryšį hipotezės buvo patikrintos dviem būdais: 
 - naudojant teorines formules statistikai apskaičiuoti, kritinei sričiai sudaryti; 
 - naudojant „R“ standartines funkcijas „t.test()“ ar „chisq.test()“.
 
