@@ -9,3 +9,5 @@ Skačiavimams atlikti buvo naudojama programavimo kalba „R“, tačiau svarbu 
 - naudojant „R“ standartines funkcijas „t.test()“ ar „chisq.test()“.
 
 Buvo įsitikinta, kad tiek teoriniai skaičiavimai, tiek specialiai sukurtos funkcijos duoda tą patį rezultatą.
+
+Programavimo kalba „R“ - daugiausia statistiniams metodams skirta kalba, todėl natūralu, kad ji turi tam tikrų apribojimų grafiniam duomenų pavaizdavimui. Todėl faile „Duomenu-rinkinio-vizualizacija.pdf“ suteikiama šiek tiek daugiau „vaizdinės“ informacijos apie duomenų rinkinį. Pateikiamos kelios diagramos, kurios savotiškai atskleidžia ryšį tarp kintamųjų ir kurios leidžia susidaryti bendrą įspūdį apie duomenų rinkinį.
