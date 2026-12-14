@@ -1,2 +1,1 @@
-# Sirdies-ligu-veiksniu-analize
-Statistinių hipotezių tikrinimas tiriant širdies ligų veiksnius ir jų tarpusavio ryšį naudojant programavimo kalbą „R“
+Šiame projekte analizuojami realūs pacientų klinikiniai duomenys: amžius, lytis, cholesterolio lygis, kraujo spaudimas ir kiti veiksniai, susiję su širdies ligomis. Pagrindinis duomenų rinkinio kintamasis - širdies ligos diagnozė (serga / neserga), jos pagrindu buvo atliekamas statistinių hipotezių tikrinimas.
