@@ -1,4 +1,4 @@
-<img width="449" height="77" alt="image" src="https://github.com/user-attachments/assets/06c2d988-d878-49dd-9d36-576cf89d473a" />Šiame projekte analizuojami realūs pacientų klinikiniai duomenys: amžius, lytis, cholesterolio lygis, kraujo spaudimas ir kiti veiksniai, susiję su širdies ligomis. Pagrindinis duomenų rinkinio kintamasis - širdies ligos diagnozė (serga / neserga), jos pagrindu buvo atliekamas statistinių hipotezių tikrinimas.
+Šiame projekte analizuojami realūs pacientų klinikiniai duomenys: amžius, lytis, cholesterolio lygis, kraujo spaudimas ir kiti veiksniai, susiję su širdies ligomis. Pagrindinis duomenų rinkinio kintamasis - širdies ligos diagnozė (serga / neserga), jos pagrindu buvo atliekamas statistinių hipotezių tikrinimas.
 
 Tikrinamos dviejų rūšių hipotezės: 
 - hipotezė apie dviejų imčių vidurkių lygybę, pavyzdžiui, reikėjo išsiaiškinti, ar amžiaus vidurkiai tarp vyrų ir moterų sutampa; šiam faktui patikrinti nesunku realizuoti Stjudento t testą dviem imtims; 
