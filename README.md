@@ -1,4 +1,4 @@
-Šiame projekte analizuojami realūs pacientų klinikiniai duomenys: amžius, lytis, cholesterolio lygis, kraujo spaudimas ir kiti veiksniai, susiję su širdies ligomis. Pagrindinis duomenų rinkinio kintamasis - širdies ligos diagnozė (serga / neserga), jos pagrindu buvo atliekamas statistinių hipotezių tikrinimas.
+<img width="449" height="77" alt="image" src="https://github.com/user-attachments/assets/06c2d988-d878-49dd-9d36-576cf89d473a" />Šiame projekte analizuojami realūs pacientų klinikiniai duomenys: amžius, lytis, cholesterolio lygis, kraujo spaudimas ir kiti veiksniai, susiję su širdies ligomis. Pagrindinis duomenų rinkinio kintamasis - širdies ligos diagnozė (serga / neserga), jos pagrindu buvo atliekamas statistinių hipotezių tikrinimas.
 
 Tikrinamos dviejų rūšių hipotezės: 
 - hipotezė apie dviejų imčių vidurkių lygybę, pavyzdžiui, reikėjo išsiaiškinti, ar amžiaus vidurkiai tarp vyrų ir moterų sutampa; šiam faktui patikrinti nesunku realizuoti Stjudento t testą dviem imtims; 
@@ -10,4 +10,4 @@ Skačiavimams atlikti buvo naudojama programavimo kalba „R“, tačiau svarbu 
 
 Buvo įsitikinta, kad tiek teoriniai skaičiavimai, tiek specialiai sukurtos funkcijos duoda tą patį rezultatą.
 
-Programavimo kalba „R“ - daugiausia statistiniams metodams skirta kalba, todėl natūralu, kad ji turi tam tikrų apribojimų grafiniam duomenų pavaizdavimui. Todėl faile „Duomenu-rinkinio-vizualizacija.pdf“ suteikiama šiek tiek daugiau „vaizdinės“ informacijos apie duomenų rinkinį. Pateikiamos kelios diagramos, kurios savotiškai atskleidžia ryšį tarp kintamųjų ir kurios leidžia susidaryti bendrą įspūdį apie duomenų rinkinį.
+Programavimo kalba „R“ - daugiausia statistiniams metodams skirta kalba, todėl natūralu, kad ji turi tam tikrų apribojimų grafiniam duomenų pavaizdavimui. Todėl faile „Duomenu-rinkinio-vizualizacija.pdf“ suteikiama šiek tiek daugiau „vaizdinės“ informacijos apie duomenų rinkinį. Pateikiamos kelios diagramos, kurios savotiškai atskleidžia ryšį tarp kintamųjų ir kurios leidžia susidaryti bendrą įspūdį apie duomenų rinkinį. Grafikams kurti buvo panaudotos specialiai tam sukurtos programos „Flourish“ ir „Orange“.
