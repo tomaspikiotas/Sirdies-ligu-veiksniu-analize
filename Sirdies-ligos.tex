@@ -1,0 +1,1014 @@
+\documentclass[a4paper, 12pt]{article}
+
+\usepackage[utf8]{inputenc}            % naudojama, kai .tex failas UTF-8 koduotės
+\usepackage[L7x]{fontenc}              % nurodoma lietuviško teksto koduotė Latin-7
+\usepackage[lithuanian]{babel}         % nurodoma, kad dokumentas yra lietuviškas
+
+\usepackage{lmodern}                   % dokumente naudojamas šriftas Latin Modern
+\usepackage{microtype}                 % optimizuojami atstumai tarp raidžių žodyje
+\usepackage{indentfirst}               % atitraukiama pirmoji naujo skyriaus eilutė
+\usepackage{icomma}                    % po kablelio skaičiaus viduryje nebus tarpo
+\usepackage{amsmath, amssymb, amsthm}  % matematiniai simboliai ir konstrukcijos
+\usepackage{graphicx}                  % grafinių failų įterpimas ir kiti nustatymai
+\usepackage{float}                     % paveikslų išdėstymas dokumente
+\usepackage{booktabs}                  % reikalingas tvarkingoms lentelėms sudaryti
+\usepackage{caption}                   % paveiksliukų ir lentelių užrašų formavimas
+\usepackage{geometry}                  % paraščių ir kitų lapo parametrų nustatymai
+\usepackage{hyperref}                  % interaktyvioms nuorodoms dokumente sukurti
+
+
+\geometry{      left = 2.5cm,          % paketo geometry parametrų nustatymai
+               right = 2.0cm, 
+                 top = 2.0cm, 
+              bottom = 2.0cm
+}
+
+\captionsetup{format = hang,           % paketo caption parametrų nustatymai
+           labelfont = bf,
+           tablename = lentelė,
+          figurename = pav,  
+            labelsep = period
+}
+
+\hypersetup{ unicode = true,           % paketo hyperref parametrų nustatymai
+         linktocpage = false, 
+          colorlinks = true, 
+           linkcolor = red,
+           citecolor = blue,
+            pdftitle = {Sirdies-ligos},
+           pdfauthor = {Tomas Pikiotas}
+}
+
+\usepackage{titlesec}                  % leidžia keisti skyriaus pavadinimo stilių
+\titlelabel{\thetitle.\quad}           % dedamas taškas po skyriaus numeriu tekste
+
+\let\tocnumdot\numberline              % uždeda tašką po skyriaus numeriu turinyje
+\def\numberline#1{\tocnumdot{#1.}}     
+
+
+\linespread{1.3}                       % nustatomas 1,5 dydžio tarpas tarp eilučių
+
+\title{Širdies ligų veiksnių analizė naudojant statistines hipotezes}
+\author{Tomas Pikiotas}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\listoffigures
+
+\listoftables
+
+\section {Įžanga}
+\subsection{Temos aktualumas}
+
+Smarkiai pakitus gyvenimo stiliui per pastaruosius 50 metų, širdies ligos yra vis dažnesnės. Širdies ligos gali atsirasti dėl daugelio veiksnių, tačiau vis dar yra ieškoma, kas daro didžiausią įtaką šioms ligoms.
+
+\subsection{Apie duomenų rinkinį}
+
+UCI Heart Disease (Cleveland) – duomenų rinkinys, kuriame yra realūs klinikų pacientų duomenys. Rinkinyje \verb|{heart_cleveland_upload.csv}| pateikiami su širdies ligomis susiję veiksniai. Šiame rinkinyje galima rasti tokius kintamuosius (stulpelius):
+\\
+- \texttt{age} – pacientų amžius metais;
+\\
+- \texttt{sex} – lytis, kur 0 – moteris, 1 – vyras; 
+\\
+- \texttt{cp} – krūtinės skausmo tipas, kur 0 – tipinė angina, 1 – netipinė angina, 2 – skausmas, nesusijęs su angina, 3 – besimptomis skausmas; 
+\\
+- \texttt{trestbps} – kraujo spausimas esant ramybės būsenai (mm Hg); 
+\\
+- \texttt{chol} – cholesterolio kiekis kraujyje (mg / dl);
+\\
+- \texttt{fbs} – rodiklis, kuriuo parodoma, ar cukraus kiekis kraujyje nevalgius viršija 120 mg / dl, kur 0 – ne, 1 – taip;
+\\
+- \texttt{restecg} – elektrokardiogramos rezultatai esant ramybės būsenai, kur 0 – normos ribos, 1 – ST–T bangos anomalija, 2 – kairiojo skilvelio hipertrofija;
+\\
+- \texttt{thalach} – maksimalus širdies ritmas esant fiziniam krūviui (dūžiai per minutę);
+\\
+- \texttt{exang} – krūtinės angina fizinio krūvio metu, kur 0 – ne, 1 – taip;
+\\
+- \texttt{oldpeak} – elektrokardiogramos rezultatų esant fiziniam krūviui ir ramybės būsenai santykis;
+\\
+- \texttt{slope} – ST segmento nuolydis fizinio krūvio metu, kur 0 – kylantis, 1 – plokščias, 2 – besileidžiantis;
+\\
+- \texttt{ca} – pagrindinių kraujagyslių skaičius;
+\\
+- \texttt{thal} – talio streso testas, kur 0 – normos ribos, 1 – fiksuotas defektas, 2 – grįžtamas defektas;
+\\
+- \texttt{condition} – širdies ligos diagnozė, kur 0 – serga, 1 – neserga.
+
+\subsection{Probleminiai klausimai}
+
+Norint išsiaiškinti, kokie veiksniai labiausiai lemia širdies ligų vystymąsi, reikia atlikti keletą statistinių išvadų: 
+\\
+* Ar širdies ligos diagnozė priklauso nuo amžiaus? 
+\\
+* Ar širdies ligų diagnozė priklauso nuo cholesterolio kiekio kraujyje? 
+\\
+* Ar lytis lemia sergamumą širdies ligomis?
+\\
+* Ar yra ryšys tarp sergančių širdies ligomis ir cukraus kiekio?
+\\
+* Kaip krūtinės skausmo tipas susijęs su sergamumu širdies ligomis?
+
+\section{Duomenų rinkinio paruošimas analizei}
+
+Norint atlikti tikslią duomenų analizę, reikia turėti sutvarkytą duomenų rinkinį. Stulpelių pavadinimai nėra išsamūs, juos reikia pervadinti taip, kad jie būtų suprantami analizės metu.
+\begin{verbatim}
+colnames(x = duomenys) <- c("amzius", 
+                            "lytis", 
+                            "krutines_skausmo_tipas",
+                            "spaudimas_ramybe", 
+                            "cholesterolis", 
+                            "cukraus_kiekis", 
+                            "kardiograma_ramybe", 
+                            "sirdies_ritmas_kruvis", 
+                            "angina_kruvis", 
+                            "kardiogramos_santykis", 
+                            "ST_nuolydis", 
+                            "kraujagysliu_skaicius", 
+                            "talio_streso_testas", 
+                            "diagnoze")
+\end{verbatim}
+Toliau reikia išsiaiškinti, kiek praleistų (angl. \textit{not available}, toliau – NA) reikšmių yra kiekviename stulpelyje.
+\begin{verbatim}
+colSums(is.na(duomenys)) / nrow(duomenys) * 100
+
+                amzius                  lytis 
+                     0                      0 
+krutines_skausmo_tipas       spaudimas_ramybe 
+                     0                      0 
+         cholesterolis         cukraus_kiekis 
+                     0                      0 
+    kardiograma_ramybe  sirdies_ritmas_kruvis 
+                     0                      0 
+         angina_kruvis  kardiogramos_santykis 
+                     0                      0 
+           ST_nuolydis  kraujagysliu_skaicius 
+                     0                      0 
+   talio_streso_testas               diagnoze 
+                     0                      0
+\end{verbatim}
+
+Nei viename stulpelyje NA reikšmių nėra – šiuo atžvilgiu duomenys yra tvarkingi.
+\\ 
+\\
+Prieš analizuojant duomenis taip pat svarbu patikrinti kintamųjų tipus.
+\begin{verbatim}
+str(duomenys)
+'data.frame':	297 obs. of  14 variables:
+ $ amzius                : int  69 69 66 65 64 64 63 61 60 59 ...
+ $ lytis                 : int  1 0 0 1 1 1 1 1 0 1 ...
+ $ krutines_skausmo_tipas: int  0 0 0 0 0 0 0 0 0 0 ...
+ $ spaudimas_ramybe      : int  160 140 150 138 110 170 145 134 150 178 ...
+ $ cholesterolis         : int  234 239 226 282 211 227 233 234 240 270 ...
+ $ cukraus_kiekis        : int  1 0 0 1 0 0 1 0 0 0 ...
+ $ kardiograma_ramybe    : int  2 0 0 2 2 2 2 0 0 2 ...
+ $ sirdies_ritmas_kruvis : int  131 151 114 174 144 155 150 145 171 145 ...
+ $ angina_kruvis         : int  0 0 0 0 1 0 0 0 0 0 ...
+ $ kardiogramos_santykis : num  0.1 1.8 2.6 1.4 1.8 0.6 2.3 2.6 0.9 4.2 ...
+ $ ST_nuolydis           : int  1 0 2 1 1 1 2 1 0 2 ...
+ $ kraujagysliu_skaicius : int  1 2 0 1 0 0 0 2 0 0 ...
+ $ talio_streso_testas   : int  0 0 0 0 0 2 1 0 0 2 ...
+ $ diagnoze              : int  0 0 0 1 0 0 0 1 0 0 ...
+\end{verbatim}
+Yra 14 stulpelių, visi jie yra skaitiniai. Tačiau pagal reikšmę kai kurie kintamieji yra kategoriniai – ypač tie, kurių reikšmės yra 0 arba 1. Tokius kategorinius kintamuosius reikia pakeisti iš \texttt{int} tipo į \texttt{factor} tipą, kad būtų galima lengviau atlikti statistinius testus ir tiksliau interpretuoti rezultatus.
+\begin{verbatim}
+duomenys$lytis <- factor(x = duomenys$lytis, 
+                         levels = c(0, 1), 
+                         labels = c("moteris", "vyras"))
+duomenys$krutines_skausmo_tipas <- factor(x = duomenys$krutines_skausmo_tipas, 
+                                          levels = c(0, 1, 2, 3), 
+                                          labels = c("tipine_angina", 
+                                          "netipine_angina", 
+                                          "nesusijes_skausmas", 
+                                          "besimptomis"))
+duomenys$cukraus_kiekis <- factor(x = duomenys$cukraus_kiekis, 
+                                  levels = c(0, 1), 
+                                  labels = c("> 120", "<= 120"))
+duomenys$kardiograma_ramybe <- factor(x = duomenys$kardiograma_ramybe, 
+                                      levels = c(0, 1, 2), 
+                                      labels = c("norma", 
+                                      "anomalija", 
+                                      "hipertrofija"))
+duomenys$angina_kruvis <- factor(x = duomenys$angina_kruvis, 
+                                 levels = c(0, 1), 
+                                 labels = c("ne", "taip"))
+duomenys$ST_nuolydis <- factor(x = duomenys$ST_nuolydis, 
+                               levels = c(0, 1, 2), 
+                               labels = c("kylantis", 
+                               "plokscias", 
+                               "besileidziantis"))
+duomenys$talio_streso_testas <- factor(x = duomenys$talio_streso_testas, 
+                                       levels = c(0, 1, 2), 
+                                       labels = c("norma", 
+                                       "fiksuotas_defektas", 
+                                       "griztamas_defektas"))
+duomenys$diagnoze <- factor(duomenys$diagnoze, 
+                            levels = c(0, 1), 
+                            labels = c("neserga", "serga"))
+\end{verbatim}
+Dabar visi kintamųjų tipai tinkami hipotezėms testuoti:
+\begin{verbatim}
+str(duomenys)
+'data.frame':	297 obs. of  14 variables:
+ $ amzius                : int  69 69 66 65 64 64 63 61 60 59 ...
+ $ lytis                 : Factor w/ 2 levels "moteris","vyras": 2 1 1 2 2 2 2 2 1 2 ...
+ $ krutines_skausmo_tipas: Factor w/ 4 levels "tipine_angina",..: 1 1 1 1 1 1 1 1 1 1 ...
+ $ spaudimas_ramybe      : int  160 140 150 138 110 170 145 134 150 178 ...
+ $ cholesterolis         : int  234 239 226 282 211 227 233 234 240 270 ...
+ $ cukraus_kiekis        : Factor w/ 2 levels "> 120","<= 120": 2 1 1 2 1 1 2 1 1 1 ...
+ $ kardiograma_ramybe    : Factor w/ 3 levels "norma","anomalija",..: 3 1 1 3 3 3 3 1 1 3 ...
+ $ sirdies_ritmas_kruvis : int  131 151 114 174 144 155 150 145 171 145 ...
+ $ angina_kruvis         : Factor w/ 2 levels "ne","taip": 1 1 1 1 2 1 1 1 1 1 ...
+ $ kardiogramos_santykis : num  0.1 1.8 2.6 1.4 1.8 0.6 2.3 2.6 0.9 4.2 ...
+ $ ST_nuolydis           : Factor w/ 3 levels "kylantis","plokscias",..: 2 1 3 2 2 2 3 2 1 3 ...
+ $ kraujagysliu_skaicius : int  1 2 0 1 0 0 0 2 0 0 ...
+ $ talio_streso_testas   : Factor w/ 3 levels "norma","fiksuotas_defektas",..: 1 1 1 1 1 3 2 1 1 3 ...
+ $ diagnoze              : Factor w/ 2 levels "neserga","serga": 1 1 1 2 1 1 1 2 1 1 ...
+\end{verbatim}
+Taip pat verta apžvelgti skaitinius kintamuosius ir įsitikinti, ar duomenys neprieštarauja bendrai logikai.
+\begin{verbatim}
+summary(duomenys)
+
+     amzius          lytis            krutines_skausmo_tipas
+ Min.   :29.00   moteris: 96   tipine_angina     : 23       
+ 1st Qu.:48.00   vyras  :201   netipine_angina   : 49       
+ Median :56.00                 nesusijes_skausmas: 83       
+ Mean   :54.54                 besimptomis       :142       
+ 3rd Qu.:61.00                                              
+ Max.   :77.00                                              
+ spaudimas_ramybe cholesterolis   cukraus_kiekis    kardiograma_ramybe
+ Min.   : 94.0    Min.   :126.0   > 120 :254     norma       :147     
+ 1st Qu.:120.0    1st Qu.:211.0   <= 120: 43     anomalija   :  4     
+ Median :130.0    Median :243.0                  hipertrofija:146     
+ Mean   :131.7    Mean   :247.4                                       
+ 3rd Qu.:140.0    3rd Qu.:276.0                                       
+ Max.   :200.0    Max.   :564.0                                       
+ sirdies_ritmas_kruvis angina_kruvis kardiogramos_santykis
+ Min.   : 71.0         ne  :200      Min.   :0.000        
+ 1st Qu.:133.0         taip: 97      1st Qu.:0.000        
+ Median :153.0                       Median :0.800        
+ Mean   :149.6                       Mean   :1.056        
+ 3rd Qu.:166.0                       3rd Qu.:1.600        
+ Max.   :202.0                       Max.   :6.200        
+          ST_nuolydis  kraujagysliu_skaicius
+ kylantis       :139   Min.   :0.0000       
+ plokscias      :137   1st Qu.:0.0000       
+ besileidziantis: 21   Median :0.0000       
+                       Mean   :0.6768       
+                       3rd Qu.:1.0000       
+                       Max.   :3.0000       
+         talio_streso_testas    diagnoze  
+ norma             :164      neserga:160  
+ fiksuotas_defektas: 18      serga  :137  
+ griztamas_defektas:115                   
+                          
+\end{verbatim}
+Kintamieji, kurie yra \texttt{numeric} tipo, yra be didelių išskirčių, todėl jie tinkami duomenų analizei. \texttt{factor} tipo kintamieji ne tik neturi NA reikšmių, bet ir neturi praleistų reikšmių, kurios būtų kaip atskira kategorija. Šiame rinkinyje yra 0 pasikartojančių eilučių.
+\\
+\\
+Sutvarkytas duomenų rinkinys turi 297 eilutes.
+
+\section{Duomenų vizualizacija}
+Keletas diagramų padės geriau suvokti, kaip atrodo duomenys. Pavyzdžiui, svarbu pamatyti, kaip pasiskirstęs rinkinyje esančių asmenų amžius. Amžiui pavaizduoti tinka histograma.
+\begin{verbatim}
+hist(x = duomenys$amzius,
+     xlab = "Amžiaus intervalai",
+     ylab = "Dažnis",
+     main = "")
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics{Amziaus_histograma}
+\caption{Pacientų amžiaus histograma}
+\end{figure}
+
+Iš histogramos matyti, kad asmenų amžius pasiskirstęs ne tolygiai, o pats išsidėstymas primena normaliojo dėsnio tankio funkciją. Kadangi amžiaus vidurkis yra apie 54 metus, tai daugiausia yra tokių pacientų, kurių amžius yra netoli šio vidurkio. Tolstant nuo vidurkio, asmenų vis mažėja.
+\\
+\\
+Statistinių hipotezių metu bus lyginamas sergamumas tarp vyrų ir moterų, todėl svarbu pamatyti, koks yra moterų / vyrų santykis šiame duomenų rinkinyje. Pasiskirstymą patogu pavaizduoti stulpeline diagrama.
+\begin{verbatim}
+barplot(height = table(duomenys$lytis))
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics{Lyciu_pasiskirstymas}
+\caption{Vyrų ir moterų pasiskirstymas}
+\end{figure}
+
+Vyrų yra gerokai daugiau negu moterų.
+\\
+\\
+Pagrindinis kintamasis, kurio pagrindu atliekama analizė – širdies ligos diagnozė (serga / neserga). Todėl pravartu pažiūrėti, kaip yra pasiskirstę teigiami / neigiami atvejai. Šį pasiskirstymą taip pat patogu pavaizduoti stulpeline diagrama.
+\begin{verbatim}
+barplot(height = table(duomenys$diagnoze))
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics{Diagnozes_pasiskirstymas}
+\caption{Sergančių ir nesergančių širdies ligomis pacientų pasiskirstymas}
+\end{figure}
+
+Nesergančių ir sergančių širdies ligomis skaičius yra panašus, bet nesergančių yra šiek tiek daugiau. Tai palanku, nes su panašaus tūrio imtimis gaunami reprezentatyvesni rezultatai.
+
+\section{Hipotezių tikrinimas}
+
+\subsection{Stjudento t testai}
+\subsubsection{Šiek tiek teorijos apie Stjudento t testus}
+
+Vienas iš probleminių klausimų – \textbf{ar širdies ligos diagnozė priklauso nuo amžiaus?}
+\\
+Šį klausimą galima suformuluoti kaip parametrinę hipotezę – šiuo atveju lyginami du vidurkiai (sergančių asmenų amžius ir nesergančių asmenų amžius). Jeigu hipotezėje minimas vidurkis, labiausiai tikėtina, kad reikės naudoti Stjudento t testą. Jis dažniausiai naudojamas dviejų tipų hipotezėms: hipotezei apie vidurkio lygybę skaičiui ir hipotezei apie dviejų vidurkių lygybę. Toliau pateikiamas išsamus paaiškinimas, kaip atliekamas Stjudento t testas abiem atvejais.
+\\
+\\
+\textbf{Hipotezės apie vidurkio lygybę skaičiui tikrinimas naudojant Stjudento t testą (vienai imčiai)}
+\\
+\\
+Taikant Stjudento t testą daroma prielaida, kad imtis pasiskirsčiusi pagal normalųjį dėsnį. Praktikoje taip dažniausiai yra, nes imtys yra didelės, o pagal centrinę ribinę teoremą (toliau – CRT) didėjant imčiai jos pasiskirstymas labai artimas normaliajam dėsniui.
+\\
+\\
+Tegul $X = (X_1, X_2, ..., X_n)$ – paprastoji atsitiktinė imtis (tokia imtis, į kurią kiekvienas elementas patenka su vienoda tikimybe), o $x = (x_1, x_2, ..., x_n)$ – šios imties realizacija. 
+\\
+\\
+Imtis *X* turi būti pakankamai didelė, kad pagal CRT jos dėsnis būtų normalusis. Daroma prielaida, kad $X$ ~ $N(\mu, \sigma^2)$, kur $\mu$ – nežinomas, tikrinamas pagal hipotezę vidurkis, o $\sigma^2$ – dispersija.
+\\
+\\
+Tikrinama tokia hipotezė $H_0$ ir jos alternatyva $H_1$:
+
+$$\begin{cases}
+H_0: \mu_x = \mu_0 \\
+H_1: \mu_x \ne \mu_0
+\end{cases}$$
+
+Iš atsitiktinės imties realizacijos $x$ galima apskaičiuoti empirinį vidurkį $\bar{x}$ ir patikrinti, ar jis lygus hipotezėje iškeltam vidurkiui $\mu_0$. Tačiau neteisinga iškart atmesti hipotezę $H_0$, jeigu empirinis vidurkis $\bar{x}$ nėra tiksliai lygus skaičiui $\mu_0$. Yra toleruojami tam tikri nukrypimai nuo to skaičiaus, kad hipotezė vis tiek būtų priimama. Tuos nukrypimus parodo kritinė sritis $K$. Tai tam tikras intervalas $K=(-\infty, a) \cup (b, +\infty)$ arba $K = K_1 \cup K_2$, į kurį statistika $t$ gali patekti arba nepatekti.
+\\
+\\
+Taškus $a$ ir $b$ reikia parinkti taip, kad tikimybė $\mathbb{P}(\bar{x} - \mu_0 \in K\mid H_0 \text{ teisinga}) = \alpha$ arba $\mathbb{P}(\bar{x} - \mu_0 \in K_1) = \mathbb{P}(\bar{x} - \mu_0 \in K_2) = \frac{\alpha}{2}$, čia $\alpha$ – kriterijaus reikšmingumo lygmuo arba tikimybė atmesti teisingą hipotezę (I rūšies klaida).
+\\
+\\
+Iš matematinės statistikos yra žinoma, kad empirinis vidurkis yra linkęs „normalėti“, t. y. jeigu empirinis vidurkis centruojamas ir normuojamas, toks pasiskirstymo dėsnis yra $N(0, 1)$. Šiuo atveju tikrojo vidurkio nežinome, todėl iš empirinio vidurkio tenka atimti spėjamą skaičių $\mu_0$ ir padalinti iš empirinio vidurkio dispersijos, kuri lygi $\frac{\sigma^2}{n}$, šaknies, čia $n$ – imties tūris.
+\\
+\\
+Vadinasi, dydis $t = \frac{\bar{x} - \mu_0}{\frac{\sigma}{\sqrt{n}}}$ ~ $N(0, 1)$.
+\\
+\\
+Dydis $t$ yra vadinamas kriterijaus statistika, naudojama šiam vienos imties Stjudento testui, kai dispersija $\sigma^2$ žinoma. 
+\\
+\\
+Kadangi $\mathbb{P}(t \in K_1) = \mathbb{P}(t \in (-\infty, a)) = F_t(a)$, kur $F_t(a)$ – statistikos pasiskirstymo funkcija, tai $F_t(a) = \frac{\alpha}{2}$.
+\\
+\\
+Iš šios lygties pagal apibrėžimą skaičius $a$ yra standartinio normaliojo dėsnio $\frac{\alpha}{2}$ lygmens kvantilis.
+\\
+\\
+Galima užrašyti, kad $a = Z_\frac{\alpha}{2}$, kur $Z$ ~ $N(0, 1)$. Taip yra todėl, nes statistika, kurios pagrindu sudaryta pasiskirstymo funkcija $F_t(a)$, yra taip pat pasiskirsčiusi pagal standartinį normalųjį dėsnį.
+\\
+\\
+Analogiškai randamas skaičius $b$:
+\\
+kadangi $P(t \in K_2) = P(t \in (b, +\infty)) = 1 - P(t < b) = 1 - F_t(b)$, tai $1 - F_t(b) = \frac{\alpha}{2}$.
+\\
+\\
+Iš šios lygties pagal apibrėžimą skaičius $b$ yra standartinio normaliojo dėsnio $1 - \frac{\alpha}{2}$ lygmens kvantilis.
+\\
+\\
+Vadinasi, $b = Z_{1-\frac{\alpha}{2}}$, kur $Z$ ~ $N(0, 1)$.
+\\
+\\
+Tada kritinę sritį $K$ galima užrašyti taip:
+
+$$K = (-\infty, Z_\frac{\alpha}{2}) \cup (Z_{1 - \frac{\alpha}{2}}, + \infty)$$
+
+Jeigu apskaičiuota statistika $t = \frac{\bar{x} - \mu_0}{\frac{\sigma}{\sqrt{n}}}$ patenka į kritinę sritį $K$, tai hipotezę $H_0$ reikėtų \textbf{atmesti} ir priimti jos alternatyvą $H_1$.
+\\
+\\
+Priešingu atveju – jeigu statistika $t$ nepatenka į kritinę sritį $K$ – tai hipotezė $H_0$ \textbf{priimama}. 
+\\
+\\
+Svarbu paminėti, kad ši kritinė sritis yra teisinga tik tada, kai normaliojo pasiskirstymo dėsnio dispersija $\sigma^2$ žinoma ir alternatyva yra dvipusė, t. y. formuluojama kaip $\mu \ne \mu_0$. 
+\\
+\\
+Kai dispersija $\sigma^2$ nežinoma, kritinė sritis $K$ sudaroma kiek kitaip.
+\\
+\\
+Kai vidurkis nežinomas, imamas jo empirinis analogas. Taip pat elgiamasi, kai dispersija nežinoma. Tačiau svarbu pasirinkti, kokią dispersiją – „nepataisytą“ $S^2$ ar „pataisytą“ $s^2$ – rinktis.
+\\
+\\
+Empirinės dispersijos $S^2$ ir $s^2$ šiek tiek skiriasi, nes
+
+$$S^2 = \frac{1}{n} \sum_{i=1}^{n} (x_i - \bar{x})^2$$
+$$s^2 = \frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2$$
+
+Vis dėlto „pataisyta“ empirinė dispersija $s^2$ yra geresnis tikrosios dispersijos $\sigma^2$ įvertinys negu $S$, nes $\mathbb{E}s^2 = \sigma^2$ (nepaslinktasis įvertinys).
+\\
+\\
+Vietoj nežinomosios dispersijos $\sigma^2$ įrašius empirinę dispersiją $s^2$ gaunama tokia statistika $t$:
+$$t = \frac{\bar{x} - \mu_0}{\frac{s}{\sqrt{n}}}$$
+\\
+\\
+Iš matematinės statistikos žinoma, kad tokia statistika pasiskirsčiusi pagal Stjudento dėsnį su $n - 1$ laisvės laipsnių, t. y. $t = \frac{\bar{x} - \mu_0}{\frac{s}{\sqrt{n}}}$ ~ $t(n - 1)$.
+\\
+\\
+Tada kritinė sritis $K$ atrodo taip:
+$$K = (-\infty, t_\frac{\alpha}{2}(n - 1)) \cup (t_{1 - \frac{\alpha}{2}}(n - 1), +\infty)$$
+
+Stjudento dėsnis yra simetriškas, todėl kritinę sritį galima užrašyti ir taip:
+$$K = (-\infty, -t_\frac{\alpha}{2}(n - 1)) \cup (t_\frac{\alpha}{2}(n - 1), +\infty)$$
+
+Taip pat svarbu paminėti, kad dažniausiai statistiniuose testuose kriterijaus reikšmingumo lygmuo $\alpha$ yra lygus 0.05, 0.1 ar 0.01. Kadangi iš abiejų rūšių – I ir II – klaidų I rūšies yra blogesnė, ją reikia fiksuoti ir pasirinkti kiek įmanoma mažesnę II rūšies klaidos tikimybę. Tada statistinis kriterijus yra geras norint tiksliai interpretuoti statistines išvadas.
+\\
+\\
+\textbf{Hipotezės apie dviejų vidurkių lygybę tikrinimas naudojant t testą}
+\\
+\\
+Tegul $X = (X_1, X_2, ..., X_n)$ – paprastoji atsitiktinė imtis iš atsitiktinio dydžio $\xi$ ~ $N(\mu_x, \sigma_{x}^2)$, o $Y = (Y_1, Y_2, ..., Y_n)$ – paprastoji atsitiktinė imtis iš atsitiktinio dydžio $\eta$ ~ $N(\mu_y, \sigma_{y}^2)$. Norima patikrinti, ar šių imčių vidurkiai sutampa.
+\\
+\\
+Tikrinama tokia hipotezė ir jos alternatyva:
+$$\begin{cases}
+H_0: \mu_x = \mu_y \\
+H_1: \mu_x \ne \mu_y
+\end{cases}$$
+
+t testo dviem imtims principas panašus į t testo vienai imčiai procesą. Tai reiškia, kad reikia apskaičiuoti statistiką, rasti kritinę sritį ir pagal tai nuspręsti, priimti hipotezę ar ne. Vis dėlto dviejų imčių atveju statistika $t$ ir kritinė sritis $K$ skaičiuojama kitaip.
+\\
+\\
+Yra du t testo dviem imtims atvejai: Stjudento t testas, kai daroma prielaida, kad imčių dispersijos lygios, ir Welch'o t testas, kai dispersijos nelygios arba apie jas nieko nežinoma.
+\\
+\\
+Kai daroma prielaida, kad $\sigma_{x}^2 = \sigma_{y}^2$, statistika $t$ atrodo taip:
+$$t = \frac{\bar{x} - \bar{y}}{\sqrt{s^2 \cdot (\frac{1}{n_x} + \frac{1}{n_y})}},$$
+čia
+\\
+$\bar{x}$ – imties $X$ empirinis vidurkis;
+\\
+$\bar{y}$ – imties $Y$ empirinis vidurkis;
+\\
+$n_x$ – imties $X$ tūris;
+\\
+$n_y$ – imties $Y$ tūris;
+\\
+$s^2$ – jungtinė dispersija, sudaryta iš abiejų imčių empirinių dispersijų:
+$$s^2 = \frac{1}{n_x + n_y - 2}((n_x - 1)s_x^2 + (n_y - 1)s_y^2),$$
+kur
+\\
+$s_x^2$ – imties $X$ empirinė dispersija,
+\\
+$s_y^2$ – imties $Y$ empirinė dispersija.
+\\
+\\
+Apskaičiavus statistiką $t$ galima pereiti prie kritinės srities radimo. Ji nustatoma labai paprastai – pasirinkus reikšmingumo lygmenį $\alpha$ reikia rasti Stjudento dėsnio kritines reikšmes $t_{\frac{\alpha}{2}}(n_x + n_y - 2)$. Tada kritinė sritis yra tokia:
+$$K = (-\infty, -t_{\frac{\alpha}{2}}(n_x + n_y - 2)) \cup (t_{\frac{\alpha}{2}}(n_x + n_y - 2), +\infty)$$
+
+Kai imčių dispersijos nelygios arba nežinomos, šios formulės nebegalioja. Naudojami kiti, kiek sudėtingesni skaičiavimai. Tada naudojamas vadinamasis Welch'o testas. Statistika šiuo atveju $t$ apskaičiuojama taip:
+$$t = \frac{\bar{x} - \bar{y}}{\sqrt{\frac{s_x^2}{n_x} + \frac{s_y^2}{n_y}}}$$
+
+Kritinės reikšmės taip pat yra iš Stjudento dėsnio, tačiau laisvės laipsniai randami nebe taip paprastai. Tenka pritaikyti Welch–Satterthwaite formulę jiems rasti:
+$$df = \frac{(\frac{s_x^2}{n_x} + \frac{s_y^2}{n_y})^2}{\frac{(\frac{s_x^2}{n_x})^2}{n_x - 1} + \frac{(\frac{s_y^2}{x_y})^2}{n_y - 1}}$$
+
+Pasirinkus reikšmingumo lygmenį $\alpha$ kritinė sritis $K$ atrodo taip:
+$$K = (-\infty, -t_{\frac{\alpha}{2}}(df)) \cup (t_{\frac{\alpha}{2}}(df), +\infty)$$
+Jeigu statistika $t$ patenka į šią kritinę sritį, hipotezė $H_0$ atmetama, o alternatyva $H_1$ priimama.
+\\
+\\
+Yra dar ir kitas būdas patikrinti hipotezę, jeigu nenorima skaičiuoti kritinių reikšmių ir sudaryti kritinės srities. Tada hipotezė priimama arba atmetama priklausomai nuo to, kokia bus vadinamoji p reikšmė (angl. \textit{p-value}).
+\\
+\\
+p reikšmė yra tikimybė, kad statistika $T$ įgis dar didesnę ar mažesnę reikšmę negu turima statistikos $T$ realizacija $t$ esant teisingai $H_0$. Kitaip tariant,
+$$p = \mathbb{P}(T > t \mid H_0 \text{ teisinga})$$
+\\
+Jeigu alternatyva dvipusė, $p$ reikšmė randama taip:
+$$\frac{p}{2} = \int_{-\infty}^{t}p(x)dx = F_T(t)$$
+$$p = 2F_T(t)$$
+Arba
+$$\frac{p}{2} = \int_{t}^{+\infty}p(x)dx = 1 - F_T(t)$$
+$$p = 2(1 - F_T(t))$$
+Čia:
+\\
+$t$ – statistikos $T$ realizacija;
+\\
+$p(x)$ – Stjudento dėsnio, kurio laisvės laipsniai priklauso nuo pasirinkto testo (t testas vienai imčiai, dviem imtims, Welcho t testas ir panašiai), tankis;
+\\
+$F_T(t)$ – Stjudento dėsnio pasiskirstymo funkcija.
+\\
+Kurią formulę naudoti, priklauso nuo to, kokia yra statistika $t$ – teigiama ar neigiama. Kai ji neigiama, dažniausiai naudojama formulė $p = 2F_T(t)$, o kai teigiama, skaičiuojama taip: $p = 2(1 - F_T(t))$.
+\\
+Parenkamas kriterijaus reikšmingumo lygmuo $\alpha$. Jeigu $p \geq \alpha$, tai $H_0$ priimama, o jeigu $p < \alpha$, hipotezė $H_0$ atmetama.
+
+\subsubsection{t testų praktinis pritaikymas probleminiams klausimams spręsti}
+
+Vienas iš probleminių klausimų, kuriam atsakyti tiktų t testas, yra \textbf{„Ar širdies ligos diagnozė priklauso nuo amžiaus?“} Šį klausimą galima suformuluoti matematiškai – \textbf{ar amžiaus skirtumas tarp sergančių ir nesergančių asmenų statistiškai reikšmingas?}
+\\
+\\
+Pažymėjus sergančių asmenų amžiaus vidurkį $\mu_x$, o nesergančių asmenų amžiaus vidurkį $\mu_y$, galima sudaryti tokią hipotezę $H_0$ ir jos alternatyvą $H_1$:
+$$\begin{cases}
+H_0: \mu_x = \mu_y \\
+H_1: \mu_x \ne \mu_y
+\end{cases}$$
+\
+\
+Programavimo kalboje \texttt{R} t testams atlikti naudojama funkcija \texttt{t.test()}.
+\
+\
+Funkcijoje \texttt{t.test()} dvipusė alternatyva yra numatytas atvejis. Jeigu dvipusę alternatyvą norima pakeisti vienpuse, tam yra funkcijos argumentas \verb|{alternative = "greater"}| arba \verb|{alternative = "less"}|.
+\
+\
+Taip pat funkcija \texttt{t.test()} turi argumentą \text{paired}, kuriuo nustatoma, ar dispersijos lygios. Jeigu \texttt{paired = TRUE}, tada bus naudojamas klasikinis t testas, kuriame naudojama jungtinė dispersija iš abiejų imčių empirinių dispersijų. Tačiau numatytas atvejis yra \texttt{paired = FALSE}. Tai reiškia, kad imčių dispersijos nėra lygios, todėl naudojamas Welcho t testas.
+\
+\
+Numatytas reikšmingumo lygmuo $\alpha$ yra 0.05, tačiau jį galima pakeisti naudojant argumentą \texttt{conf.level}.
+\begin{verbatim}
+t.test(duomenys$amzius ~ duomenys$diagnoze)
+
+	Welch Two Sample t-test
+
+data:  duomenys$amzius by duomenys$diagnoze
+t = -4.0636, df = 294.66, p-value = 6.204e-05
+alternative hypothesis: true difference in means between group neserga and group serga is not equal to 0
+95 percent confidence interval:
+ -6.108514 -2.122234
+sample estimates:
+mean in group neserga   mean in group serga 
+             52.64375              56.75912 
+\end{verbatim}
+
+Šiuo atveju užtenka parašyti tik tiek argumentų. Užrašas \verb|{duomenys$amzius ~ duomenys$diagnoze}| reiškia, kad stulpelis \texttt{amzius} sugrupuojamas pagal tai, kokie yra stulpelio \texttt{diagnoze} variantai, t. y. sudaromos dvi imtys: viena – sergančių asmenų amžius, kita – nesergančių asmenų amžius. Alternatyva yra dvipusė, o tai yra numatytas atvejis. Taip pat naudojamas Welch'o t testas, nes abiejų imčių dispersijos nežinomos ir negalima teigti, kad jos lygios.
+\
+Toks pat rezultatas bus gautas, jeigu imtys bus sudaromos rankiniu būdu, t. y. įvedant \texttt{x} ir \texttt{y} argumentus funkcijoje \texttt{t.test()}:
+\begin{verbatim}
+t.test(x = subset(x = duomenys, 
+                  subset = diagnoze == "neserga", 
+                  select = amzius), 
+       y = subset(x = duomenys, 
+                  subset = diagnoze == "serga", 
+                  select = amzius))
+                  
+                  	Welch Two Sample t-test
+
+data:  subset(x = duomenys, subset = diagnoze == "neserga", select = amzius) and subset(x = duomenys, subset = diagnoze == "serga", select = amzius)
+t = -4.0636, df = 294.66, p-value = 6.204e-05
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ -6.108514 -2.122234
+sample estimates:
+mean of x mean of y 
+ 52.64375  56.75912 
+\end{verbatim}
+
+\textbf{Rezultatų analizė}. Apskaičiavus statistiką abiejų imčių empirinius vidurkius, statistiką $t$ ir $p$ reikšmę, kai reikšmingumo lygmuo $\alpha = 0,05$, gauta, kad $p < \alpha$. Remiantis šia nelygybe hipotezę $H_0$ reikia \textbf{atmesti}. Nulinė hipotezė teigė, kad sergančių ir nesergančių širdies ligomis asmenų amžiaus vidurkiai sutampa. Atmetus šią hipotezę galima teigti, kad skirtumas tarp šių dviejų imčių vidurkių yra statistiškai reikšmingas, t. y. širdies ligos diagnozė priklauso nuo amžiaus. Galima pastebėti, kad sergančių asmenų amžiaus vidurkis yra didesnis negu nesergančių. Tuo remiantis galima padaryti išvadą, kad vyresnio amžiaus žmonėms yra didesnė rizika susirgti širdies ligomis.
+\\
+\\
+Teorinėje dalyje minėta, kad galima patikrinti hipotezę sudarant kritinę sritį $K$ ir stebint, ar statistika $t$ patenka į tą kritinę sritį. Toliau bus sudaroma funkcija, kurią naudojant bus galima patikrinti hipotezę kritinės srities metodu.
+\begin{verbatim}
+t_testas_kritine_sritis <- function(x, y, reiksmingumo_lygmuo = 0.05)
+{
+  # Įvedami kintamieji, kurie bus reikalingi skaičiuojant statistiką
+  n_x <- length(x)
+  n_y <- length(y)
+  x_vidurkis <- mean(x)
+  y_vidurkis <- mean(y)
+  x_standartinis_nuokrypis <- sd(x)
+  y_standartinis_nuokrypis <- sd(y)
+  
+  # Statistikos apskaičiavimas – kadangi apie imčių dispersijas nieko negalima 
+  # pasakyti, naudojama formulė Welcho t testo statistikai apskaičiuoti
+  statistika <- (x_vidurkis - y_vidurkis) / sqrt((x_standartinis_nuokrypis^2 / n_x) + (y_standartinis_nuokrypis^2 / n_y))
+  
+  # Stjudento dėsnio laisvės laipsniai skaičiuojami pagal Welch–Satterthwaite formulę
+  laisves_laipsniai <- ((x_standartinis_nuokrypis^2 / n_x) + (y_standartinis_nuokrypis^2 / n_y))^2 / ((((x_standartinis_nuokrypis^2 / n_x)^2) / (n_x - 1)) + (((y_standartinis_nuokrypis^2 / n_y)^2) / (n_y - 1)))
+  
+  # Sudaroma kritinė sritis: kadangi alternatyva dvipusė, reikšmingumo lygmenį 
+  # reikia dalinti iš dviejų
+  # Apskaičiuojama kritinė reikšmė
+  # Pagal apibrėžimą tai yra Stjudento dėsnio su df laisvės laipsnių 
+  # (reikšmingumo lygmuo / 2) lygio kvantilis
+  kritine_reiksme <- abs(qt(p = reiksmingumo_lygmuo / 2, df = laisves_laipsniai))
+  
+  # Kritinės srities intervalai yra simetriški, todėl uždėjus modulį jie sutaps
+  # Jeigu statistika yra didesnė už kritinę reikšmę, t. y. patenka į kritinę sritį 
+  # ir nulinė hipotezė atmetama, kintamasis „rezultatas“ grąžins TRUE reikšmę, 
+  # priešingu atveju – FALSE reikšmę
+  rezultatas <- abs(statistika) > kritine_reiksme
+  
+  cat("Statistikos t reikšmė: ", statistika, "\n")
+  cat("Kritinė reikšmė: ", kritine_reiksme, "\n")
+  cat("Laisvės laipsniai: ", laisves_laipsniai, "\n")
+  cat("Nulinė hipotezė atmetama: ", rezultatas)
+}
+t_testas_kritine_sritis(x = subset(x = duomenys,
+                                   subset = diagnoze == "neserga",
+                                   select = amzius)$amzius, 
+                        y = subset(x = duomenys,
+                                   subset = diagnoze == "serga",
+                                   select = amzius)$amzius)
+\end{verbatim}
+
+Naudojant sudarytą funkciją apskaičiuota statistika $t$, laisvės laipsniai $df$ ir sprendimas dėl hipotezės priėmimo arba atmetimo sutampa su funkcijos \texttt{t.test()} rezultatais. Šis palyginimas parodo, kad nesvarbu, kokį metodą naudoti – $p$ reikšmę ar kritinę sritį $K$, rezultatas bus toks pat.
+\\
+\\
+t testą galima pritaikyti dar vienam probleminiam klausimui – \textbf{ar širdies ligų diagnozė priklauso nuo cholesterolio kiekio kraujyje?} Kaip ir praeitu atveju, procesas yra analogiškas – reikia išskirti dvi imtis (sergančių ir nesergančių) ir palyginti šių dviejų imčių vidurkius.
+\\
+\\
+Kaip ir anksčiau, pažymėjus nesergančių asmenų cholesterolio vidurkį $\mu_x$, o sergančių – $\mu_y$, tikrinama tokia hipotezė ir jos alternatyva:
+$$\begin{cases}
+H_0: \mu_x = \mu_y \\
+H_1: \mu_x \ne \mu_y
+\end{cases}$$
+\begin{verbatim}
+t.test(duomenys$cholesterolis ~ duomenys$diagnoze)
+
+Welch Two Sample t-test
+
+data:  duomenys$cholesterolis by duomenys$diagnoze
+t = -1.3919, df = 293.27, p-value = 0.165
+alternative hypothesis: true difference in means between group neserga and group serga is not equal to 0
+95 percent confidence interval:
+ -20.181405   3.460876
+sample estimates:
+mean in group neserga   mean in group serga 
+             243.4938              251.8540
+             
+t_testas_kritine_sritis(x = subset(x = duomenys,
+                                   subset = diagnoze == "neserga",
+                                   select = cholesterolis)$cholesterolis,
+                        y = subset(x = duomenys,
+                                   subset = diagnoze == "serga",
+                                   select = cholesterolis)$cholesterolis)
+                                   
+Statistikos t reikšmė:  -1.391889 
+Kritinė reikšmė:  1.968086 
+Laisvės laipsniai:  293.2651 
+Nulinė hipotezė atmetama:  FALSE                                                                     
+\end{verbatim}
+\
+\textbf{Rezultatų analizė}. Apskaičiavus statistiką abiejų imčių empirinius vidurkius, empirines dispersijas, statistiką, kritinę reikšmę ir p reikšmę, gauta, kad $p > \alpha$ ir $t \notin K$, todėl hipotezę $H_0$ reikia \textbf{priimti}. Tai reiškia, kad skirtumas tarp sergančių ir nesergančių asmenų cholesterolio kiekio vidurkių statistiškai nereikšmingas. Galima daryti išvadą, kad sergamumas širdies ligomis \textbf{nepriklauso} nuo cholesterolio kiekio.
+
+\subsection{Chi-kvadrato testai}
+
+\subsubsection{Dar šiek tiek teorijos apie chi-kvadrato testus}
+Jeigu skaitiniam ir kategoriniam požymiams tikrinti dar galima pritaikyti Stjudento t testą, tai lyginant du kategorinius požymius t testas jau nebeveiks. Jeigu norima patikrinti, ar du kategoriniai požymiai nepriklausomi, naudojamas chi-kvadrato testas.
+\\
+\\
+Chi-kvadrato testai dažniausiai naudojami neparametrinėms hipotezėms tikrinti, t. y. hipotezėms ne apie statistinio modelio parametrą. Dažniausios neparametrinės hipotezės:
+\\
+hipotezė apie pasiskirstymo funkcijos lygybę konkrečiam dėsniui;
+\\
+hipotezė apie dviejų pasiskirstymo dėsnių lygybę;
+\\
+hipotezė apie požymių nepriklausomumą.
+\\
+Pastaroji hipotezė bus reikalinga šiam tyrimui, todėl naudinga išsiaiškinti, kas iš tikrųjų atliekama chi-kvadrato testo metu.
+\\
+\\
+Jeigu tikrinama hipotezė apie dviejų požymių nepriklausomumą, tai hipotezė ir jos alternatyva atrodys taip:
+$$\begin{cases}
+H_0: \text{Požymiai } X \text{ ir } Y \text{ – nepriklausomi} \\
+H_1: \text{Požymiai } X \text{ ir } Y \text{ – priklausomi}
+\end{cases}$$
+
+Prieš pradedant tikrinti tokias hipotezes reikia prisiminti vieną svarbią nepriklausomų įvykių savybę. Iš tikimybių teorijos yra žinoma, kad jeigu įvykiai $A$ ir $B$ – nepriklausomi, tai jų sandaugos tikimybę galima užrašyti kaip tikimybių sandaugą, t. y. $\mathbb{P}(A \cdot B) = \mathbb{P}(A) \cdot \mathbb{P}(B)$.
+\\
+\\
+Tegul $X = (X_1, X_2, \cdots, X_i) \text{ ir } Y = (Y_1, Y_2, \cdots, Y_j)$ – du daugiamačiai požymiai. Jeigu požymiai $X \text{ ir } Y$ nepriklausomi, tai $\mathbb{P}(X = X_i, Y = Y_j) = \mathbb{P}(X = X_i) \cdot \mathbb{P}(Y = Y_j) \text{ arba } p_{ij} = p_{i \cdot} \cdot p_{\cdot j}$.
+\\
+\\
+Tada hipotezę ir jos alternatyvą galima užrašyti per tikimybes:
+$$\begin{cases}
+H_0: p_{ij} = p_{i \cdot} \cdot p_{\cdot j} \\
+H_1: p_{ij} \ne p_{i \cdot} \cdot p_{\cdot j} \text{ bent vienai porai}
+\end{cases}$$
+Prieš tikrinant hipotezę reikia turėti tokią požymių komponenčių lentelę:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+\text{Požymiai} & $y_1$ & $y_2$ & $\cdots$ & $y_j$ & $\cdots$ & $y_c$ & \text{Suma} \\
+\hline
+$x_1$ & $n_{11}$ & $n_{12}$ & $\cdots$ & $n_{1j}$ & $\cdots$ & $n_{1c}$ & $n_{1 \cdot}$ \\
+\hline
+$x_2$ & $n_{21}$ & $n_{22}$ & $\cdots$ & $n_{2j}$ & $\cdots$ & $n_{2c}$ & $n_{2 \cdot}$ \\
+\hline
+$\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ \\
+\hline
+$x_i$ & $n_{i1}$ & $n_{i2}$ & $\cdots$ & $n_{ij}$ & $\cdots$ & $n_{ic}$ & $n_{i \cdot}$ \\
+\hline
+$\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ & $\cdots$ \\
+\hline
+$x_r$ & $n_{r1}$ & $n_{r2}$ & $\cdots$ & $n_{rj}$ & $\cdots$ & $n_{rc}$ & $n_{r \cdot}$ \\
+\hline
+\text{Suma} & $n_{\cdot 1}$ & $n_{\cdot 2}$ & $\cdots$ & $n_{\cdot j}$ & $\cdots$ & $n_{\cdot c}$ & $n$ \\
+\hline
+\end{tabular}
+\caption{Požymių dažnių lentelė}
+\end{table}
+
+Čia $n_{ij}$ – stebinių skaičius, kai $X = X_i, Y = Y_j$.
+\\
+$p_{i \cdot} = \sum_{j = 1}^{c} p_{ij}, i = \overline{1, r}$ – tikimybė, kad $X = X_i$.
+\\
+$p_{\cdot j} = \sum_{i = 1}^{r} p_{ij}, j = \overline{1, c}$ – tikimybė, kad $Y = Y_j$.
+\\
+\\
+Būtų galima patikrinti, ar $p_{ij} = p_{i \cdot} \cdot p_{\cdot j}$, bet šios tikimybės nėra duotos. Tačiau turint $n_{ij}$ galima apskaičiuoti tikėtiną atvejų, kai $X = X_i \text{ ir } Y = Y_j$, skaičių $e_{ij}$:
+$$e_{ij} = \frac{n_{i \cdot} \cdot n_{\cdot j}}{n},$$
+čia
+\\
+$n_{i \cdot} = \sum_{j = 1}^{c} n_{ij}$ – suma $i$-ojoje eilutėje; 
+\\
+$n_{\cdot j} = \sum_{i = 1}^{r} n_{ij}$ – suma $j$-ajame stulpelyje;
+\\
+$n = \sum_{i, j} n_{ij}$ – stebinių skaičius.
+\\
+\\
+Šio kriterijaus statistika skaičiuojama taip:
+$$\chi_{n}^2 = \sum_{i, j} \frac{(n_{ij} - e_{ij})^2}{e_{ij}}$$
+Parenkamas reikšmingumo lygmuo $\alpha$. Kaip ir t testuose, reikšmingumo lygmuo dažniausiai būna 0.05, 0.1, 0.01.
+\\
+\\
+Pasirinkus reikšmingumo lygmenį apskaičiuojama kritinė reikšmė $\chi_{\alpha}^2(k) \text{, kur } k = (r - 1)(c - 1)$, čia $r$ – lentelės eilučių skaičius arba požymio $X$ komponenčių skaičius, $c$ – lentelės stulpelių skaičius arba požymio $Y$ komponenčių skaičius.
+\\
+\\
+Chi-kvadrato testuose nėra vienpusės ar dvipusės alternatyvos, todėl kritinė sritis yra visada vienas intervalas:
+$$K = (\chi_{\alpha}^2(k), +\infty)$$
+Jeigu statistika $\chi_{n}^2$ patenka į kritinę sritį $K$, t. y. jeigu $\chi_{n}^2 > \chi_{\alpha}^2(k)$, tai hipotezė $H_0$ \textbf{atmetama}. Priešingu atveju – jeigu $\chi_{n}^2 < \chi_{\alpha}^2(k)$, tai $H_0$ \textbf{priimama}. \
+\
+Kaip ir t testuose, taip ir chi-kvadrato testuose galima pritaikyti $p$ reikšmę. Jos apibrėžimas nesikeičia – tai tikimybė, kad statistika $T$ įgis dar didesnę reikšmę negu jos realizacija $t$. Matematiškai tai užrašoma taip:
+$$p = \mathbb{P}(\chi^2 > \chi_{n}^2) = 1 - \mathbb{P}(\chi^2\leq\chi_{n}^2) = 1 - F_{\chi^2}(\chi_n^2) = \int_{\chi_n^2}^{+\infty} p(x)dx,$$
+čia 
+\\
+$\chi_n^2$ – statistikos $\chi^2$ realizacija;
+\\
+$F_{\chi^2}(\chi_n^2)$ – $\chi^2(k)$ pasiskirstymo funkcija, kai $k = (r - 1)(c - 1)$;
+\\
+$p(x)$ – $\chi^2(k)$ tankio funkcija.
+\\
+\\
+Pasirenkamas reikšmingumo lygmuo $\alpha$. Jeigu norima priimti sprendimą dėl hipotezės priėmimo / atmetimo naudojant $p$ reikšmę, galioja tos pačios taisyklės:
+$$\begin{cases}
+\text{Jeigu } p \geq \alpha \text{, tai hipotezė } H_0 \text{ priimama} \\
+\text{Jeigu } p < \alpha \text{, tai hipotezė } H_0 \text{ atmetama}
+\end{cases}$$
+\
+Chi-kvadrato testai \texttt{R} atliekami naudojant funkciją \texttt{chisq.test()}. Šiai funkcijai reikia nurodyti požymius \texttt{x} ir \texttt{y}. Priklausomai nuo to, kokia yra argumento \texttt{correct} reikšmė, ši funkcija grąžins skirtingą rezultatą. Jeigu \texttt{corect = TRUE}, tai bus taikoma tęstinumo korekcija ir rezultatai šiek tiek skirsis nuo teorinių rezultatų. Jeigu \texttt{correct = FALSE}, statistika, laisvės laipsniai ir $p$ reikšmė bus skaičiuojami numatytu būdu, kaip yra teorijoje. Kadangi tai nedaro didelės įtakos testo rezultatams, tikrinant hipotezės bus naudojamas argumentas \texttt{correct = FALSE}, kad būtų tiksliai pritaikyta teorija.
+\\
+\\
+Išsiaiškinus visą teoriją apie chi-kvadrato testą reikia jį pritaikyti probleminiams klausimams išspręsti.
+
+\subsubsection{Chi-kvadrato testų praktinis pritakymas probleminiams klausimams spręsti}
+
+Kad būtų pritaikyta teorija apie chi-kvadrato testus sudarant kritinę sritį, taip pat bus sudaryta funkcija, kuria galima atlikti testą šiuo būdu.
+\begin{verbatim}
+chi_kvadrato_testas <- function(x, y, reiksmingumo_lygmuo = 0.05)
+{
+  # Įvedami kintamieji, reikalingi skaičiavimams
+  # Naudojant funkciją table() sudaroma požymių dažnių lentelė
+  lentele = table(x = x, y = y)
+  eiluciu_skaicius <- nrow(lentele)
+  stulpeliu_skaicius <- ncol(lentele)
+  eiluciu_suma <- apply(X = lentele, MARGIN = 1, FUN = sum)
+  stulpeliu_suma <- apply(X = lentele, MARGIN = 2, FUN = sum)
+  stebiniu_skaicius <- sum(lentele)
+  tiketini_atvejai <- matrix(nrow = eiluciu_skaicius, ncol = stulpeliu_skaicius)
+  
+  # Apskaičiuojami tikėtini atvejai patekti į vieną ar kitą grupę (teorinėje dalyje 
+  # tai atitinka e_ij pažymėjimus)
+  for (i in 1:eiluciu_skaicius)
+    for (j in 1:stulpeliu_skaicius)
+      tiketini_atvejai[i, j] <- (eiluciu_suma[i] * stulpeliu_suma[j]) / 
+      stebiniu_skaicius
+  
+  statistika <- 0
+  
+  # Pagal formulę apskaičiuojama kriterijaus statistika
+  for (i in 1:eiluciu_skaicius)
+    for(j in 1:stulpeliu_skaicius)
+      statistika = statistika + ((lentele[i, j] - tiketini_atvejai[i, j])^2 / 
+      tiketini_atvejai[i, j])
+  
+  # Kritinės reikšmės ir jos laisvės laipsnių radimas
+  k = (eiluciu_skaicius - 1) * (stulpeliu_skaicius - 1)
+  kritine_reiksme <- qchisq(p = reiksmingumo_lygmuo, df = k)
+  
+  # Hipotezės priėmimas arba atmetimas
+  rezultatas = abs(statistika) > abs(kritine_reiksme)
+  
+  # Rezultatai, kurie turėtų sutapti su funkcijos chisq.test() rezultatais
+  cat("Statistika: ", statistika, "\n")
+  cat("Laisvės laipsniai: ", k, "\n")
+  cat("Kritinė reikšmė: ", kritine_reiksme, "\n")
+  cat("Nulinė hipotezė atmetama:", rezultatas)
+}
+\end{verbatim}
+
+\textbf{Ar lytis lemia sergamumą širdies ligomis?} Tikrinama tokia hipotezė ir jos alternatyva:
+$$\begin{cases}
+H_0: \text{lytis ir širdies ligos diagnozė – nepriklausomi veiksniai} \\
+H_1: \text{lytis ir širdies ligos diagnozė – priklausomi veiksniai}
+\end{cases}$$
+
+Tiek šiam, tiek kitiems probleminiams klausimams bus pritaikyta ir funkcija \texttt{chisq.test()}, ir funkcija \verb|{chi_kvadrato_testas()}|.
+\begin{verbatim}
+chisq.test(x = duomenys$lytis, y = duomenys$diagnoze, correct = FALSE)
+
+Pearson's Chi-squared test
+
+data:  duomenys$lytis and duomenys$diagnoze
+X-squared = 23.03, df = 1, p-value = 1.595e-06
+
+chi_kvadrato_testas(x = duomenys$lytis, y = duomenys$diagnoze)
+
+Statistika:  23.03048 
+Laisvės laipsniai:  1 
+Kritinė reikšmė:  0.00393214 
+Nulinė hipotezė atmetama: TRUE
+\end{verbatim}
+\
+\textbf{Rezultatų analizė.} Apskaičiavus statistiką $\chi_n^2$, laisvės laipsnius $df$, $p$ reikšmę, kritinę reikšmę $\chi_\alpha^2(k)$ gauti tokie rezultatai:
+$$\begin{cases}
+\text{Kai } \alpha = 0,05 \text{, tai } p < \alpha \\
+\text{Kai } \alpha = 0,05 \text{, tai } \chi_n^2 > \chi_{\alpha}^2(k)
+\end{cases}$$
+\
+Ir viena, ir kita funkcija duoda tą patį rezultatą. Kadangi $p$ reikšmė mažesnė už reikšmingumo lygmenį $\alpha$, o statistika $\chi^2_n$ akivaizdžiai didesnė už kritinę reikšmę $\chi^2(k)$ ir patenka į kritinę sritį $K$, tai hipotezė $H_0$ \textbf{atmetama}. Vadinasi, požymiai \texttt{lytis} ir \texttt{diagnoze} yra priklausomi. Natūraliai kyla klausimas, kas dažniau serga širdies ligomis – vyrai ar moterys. Tai galima įžvelgti iš dažnių lentelės.
+\begin{verbatim}
+lyties_diagnozes_lentele <- table(x = duomenys$lytis, y = duomenys$diagnoze)
+\end{verbatim}
+Turint šią lentelę galima nesunkiai apskaičiuoti, kokia dalis vyrų ir moterų serga širdies ligomis.
+\begin{verbatim}
+serganciu_moteru_santykis <- lyties_diagnozes_lentele["moteris", "serga"] / 
+sum(lyties_diagnozes_lentele["moteris", ])
+cat("Sergančių širdies ligomis moterų santykis su visų moterų skaičiumi: ", 
+serganciu_moteru_santykis)
+
+Sergančių širdies ligomis moterų santykis su visų moterų skaičiumi:  0.2604167
+\end{verbatim}
+\begin{verbatim}
+serganciu_vyru_santykis <- lyties_diagnozes_lentele["vyras", "serga"] / 
+sum(lyties_diagnozes_lentele["vyras", ])
+cat("Sergančių širdies ligomis vyrų santykis su visų vyrų skaičiumi: ", 
+serganciu_vyru_santykis)
+
+Sergančių širdies ligomis vyrų santykis su visų vyrų skaičiumi:  0.5572139
+\end{verbatim}
+\
+Sergančių vyrų santykis tarp visų vyrų yra žymiai didesnis lyginant su moterimis, todėl galima daryti išvadą, kad vyrams yra didesnė tikimybė susirgti širdies ligomis.
+\\
+\\
+\textbf{Ar yra ryšys tarp sergančių širdies ligomis ir cukraus kiekio?} Kaip ir anksčiau, taip pat sudaroma hipotezė ir jos alternatyva:
+$$\begin{cases}
+H_0: \text{cukraus kiekis ir širdies ligos diagnozė – nepriklausomi veiksniai} \\
+H_1: \text{cukraus kiekis ir širdies ligos diagnozė – priklausomi veiksniai}
+\end{cases}$$
+Hipotezė tikrinama tiek pagal $p$ reikšmę, tiek pagal kritinę sritį.
+\begin{verbatim}
+chisq.test(x = duomenys$cukraus_kiekis, y = duomenys$diagnoze, correct = FALSE)
+
+Pearson's Chi-squared test
+
+data:  duomenys$cukraus_kiekis and duomenys$diagnoze
+X-squared = 0.0029786, df = 1, p-value = 0.9565
+
+chi_kvadrato_testas(x = duomenys$cukraus_kiekis, y = duomenys$diagnoze)
+
+Statistika:  0.002978557 
+Laisvės laipsniai:  1 
+Kritinė reikšmė:  0.00393214 
+Nulinė hipotezė atmetama: FALSE
+\end{verbatim}
+\textbf{Rezultatų analizė.} Apskaičiavus statistiką $\chi^2_n$, laisvės laipsnius $df$, $p$ reikšmę ir kritinę reikšmę $\chi_{\alpha}^2(k)$, gauti tokie rezultatai:
+$$\begin{cases}
+\text{Kai } \alpha = 0,05 \text{, tai } p > \alpha \\
+\text{Kai } \alpha = 0,05 \text{, tai } \chi^2_n < \chi_{\alpha}^2(k)
+\end{cases}$$
+Tai reiškia, kad hipotezę $H_0$ reikia \textbf{priimti}. Duomenys rodo, kad tarp cukraus kiekio ir sergamumo širdies ligomis ryšio nėra. Nuo to, koks yra cukraus lygis, nepriklauso tai, ar asmuo susirgs širdies liga.
+\\
+\\
+Ryšio nebuvimą taip pat galima pamatyti lentelės pavidalu.
+\begin{verbatim}
+table(x = duomenys$cukraus_kiekis, y = duomenys$diagnoze)
+
+       y
+x        neserga serga
+  > 120      137   117
+  <= 120      23    20
+\end{verbatim}
+Abi cukraus lygio grupės turi panašų nesergančių ir sergančių asmenų skaičių.
+\\
+\\
+\textbf{Kaip krūtinės skausmo tipas susijęs su sergamumu širdies ligomis?} Tikrinama tokia hipotezė ir jos alternatyva:
+$$\begin{cases}
+H_0: \text{krūtinės skausmo tipas ir širdies ligos diagnozė – nepriklausomi veiksniai} \\
+H_1: \text{krūtinės skausmo tipas ir širdies ligos diagnozė – priklausomi veiksniai}
+\end{cases}$$
+\begin{verbatim}
+chisq.test(x = duomenys$krutines_skausmo_tipas, y = duomenys$diagnoze, 
+correct = FALSE)
+
+Pearson's Chi-squared test
+
+data:  duomenys$krutines_skausmo_tipas and duomenys$diagnoze
+X-squared = 77.276, df = 3, p-value < 2.2e-16
+
+chi_kvadrato_testas(x = duomenys$krutines_skausmo_tipas, y = duomenys$diagnoze)
+
+Statistika:  77.2758 
+Laisvės laipsniai:  3 
+Kritinė reikšmė:  0.3518463 
+Nulinė hipotezė atmetama: TRUE
+\end{verbatim}
+\textbf{Rezultatų analizė.} Apskaičiavus statistiką $\chi^2_n$, laisvės laipsnius $df$, $p$ reikšmę ir kritinę reikšmę $\chi_{\alpha}^2(k)$ gauti tokie rezultatai:
+$$\begin{cases}
+\text{Kai } \alpha = 0,05 \text{, tai } p < \alpha \\
+\text{Kai } \alpha = 0,05 \text{, tai } \chi^2(n) > \chi_{\alpha}^2(k)
+\end{cases}$$
+Kadangi $p$ reikšmė labai nutolusi nuo reikšmingumo lygmens $\alpha$, o statistika $\chi^2_n$ akivaizdžiai didesnė už kritinę reikšmę $\chi_{\alpha}^2(k)$ ir patenka į kritinę sritį $K$, tai hipotezė $H_0$ \textbf{atmetama} ir priimama jos alternatyva. Tai reiškia, kad sergamumas širdies ligomis priklauso nuo to, koks krūtinės skausmas pasireiškia.
+\\
+\\
+Sudarius dažnių lentelę galima pažiūrėti, koks krūtinės skausmo tipas labiausiai lemia sergamumą širdies ligomis.
+\begin{verbatim}
+skausmo_diagnozes_lentele <- table(x = duomenys$krutines_skausmo_tipas, 
+y = duomenys$diagnoze)
+
+tipine_angina_santykis <- skausmo_diagnozes_lentele["tipine_angina", "serga"] / 
+sum(skausmo_diagnozes_lentele["tipine_angina", ])
+
+cat("Sergančių pacientų, kuriems pasireiškia krūtinės skausmas dėl tipinės anginos, 
+dalis: ", tipine_angina_santykis, "\n")
+
+Sergančių pacientų, kuriems pasireiškia krūtinės skausmas dėl tipinės anginos, dalis:  
+0.3043478 
+
+netipine_angina_santykis <- skausmo_diagnozes_lentele["netipine_angina", "serga"] / 
+sum(skausmo_diagnozes_lentele["netipine_angina", ])
+
+cat("Sergančių pacientų, kuriems pasireiškia krūtinės skausmas dėl netipinės anginos, 
+dalis: ", netipine_angina_santykis, "\n")
+
+Sergančių pacientų, kuriems pasireiškia krūtinės skausmas dėl netipinės anginos, 
+dalis:  0.1836735 
+
+nesusijes_skausmas_santykis <- skausmo_diagnozes_lentele["nesusijes_skausmas", 
+"serga"] / 
+sum(skausmo_diagnozes_lentele["nesusijes_skausmas", ])
+
+cat("Sergančių pacientų, kuriems pasireiškia krūtinės skausmas dėl nesusijusio su 
+angina skausmo, dalis: ", 
+nesusijes_skausmas_santykis, "\n")
+
+Sergančių pacientų, kuriems pasireiškia krūtinės skausmas dėl nesusijusio 
+su angina skausmo, dalis:  0.2168675
+
+besimptomis_santykis <- skausmo_diagnozes_lentele["besimptomis", "serga"] / 
+sum(skausmo_diagnozes_lentele["besimptomis", ])
+
+cat("Sergančių pacientų, kuriems pasireiškia krūtinės skausmas dėl besimptomio 
+skausmo, dalis: ", besimptomis_santykis)
+
+Sergančių pacientų, kuriems pasireiškia krūtinės skausmas dėl besimptomio skausmo, 
+dalis:  0.7253521
+\end{verbatim}
+Galima pastebėti, kad daugiausiai serga pacientų, kuriems buvo fiksuotas besimptomis skausmas. Todėl galima sakyti, kad šį krūtinės skausmo tipą patiriantys asmenys labiau linkę susirgti širdies ligomis.
+
+\section{Išvados}
+Atlikus išsamią duomenų rinkinio analizę ir patikrinus keletą hipotezių paaiškėjo šie dalykai:
+\\
+\\
+1) Sergamumas širdies ligomis \textbf{priklauso} nuo amžiaus – tai parodė atliktas Stjudento t testas dviem imtims. Kuo didesnis amžius, tuo didesnė rizika susirgti širdies ligomis.
+\\
+\\
+2) Iš duomenų galima daryti išvadą, kad širdies ligos diagnozė \textbf{nesusijusi} su cholesterolio kiekiu kraujyje. Nepriklausomai nuo to, koks buvo cholesterolio kiekis, teigiamų / neigiamų diagnozių buvo maždaug po tiek pat.
+\\
+\\
+3) Lytis \textbf{daro didelę įtaką} širdies ligų vystymuisi – duomenys rodo, kad vyrai yra žymiai labiau linkę susirgti širdies ligomis negu moterys.
+\\
+\\
+4) Tarp sergamumo širdies ligomis ir cukraus kiekio kraujyje \textbf{ryšio nėra}.
+\\
+\\
+5) Krūtinės skausmas yra \textbf{labai susijęs} su širdies ligų diagnoze. Jeigu skausmas besimptomis, labiausiai tikėtina, kad tai – širdies ligos simptomas.
+
+\section{Analizės apribojimai ir trūkumai}
+
+Ši analizė nebuvo tobula, į kai kuriuos dalykus nebuvo atsižvelgta:
+\\
+\\
+1) Duomenų rinkinys yra iš \texttt{Kaggle} svetainės, kurioje esantys duomenų rinkiniai gali skirtis savo patikimumu ir imties reprezentatyvumu. Vis dėlto patikrinus hipotezes ir gavus rezultatus paaiškėjo, kad šie rezultatai neprieštarauja tikrovei. 
+\\
+\\
+2) Imties tūris – 297. Tai per mažai stebinių, kad būtų galima daryti išvadas apie visą populiaciją.
+\\
+\\
+3) Tiek teorinėje, tiek praktinėje dalyje neatsižvelgta į vadinamąją tęstinumo korekciją chi-kvadrato testuose. Naudojant \texttt{R} funkciją \texttt{chisq.test()} ši korekcija pritaikoma automatiškai, tačiau norint parodyti teorijos ir praktikos ryšį šios korekcijos atsisakyta. Nepaisant to, rezultatams tai nedarė didelės įtakos.
+
+\section{Literatūros sąrašas}
+
+Janosi, A., Steinbrunn, W., Pfisterer, M., Detrano, R. (1989). Heart Disease (Dataset). UCI Machine Learning Repository. \url{https://doi.org/10.24432/C52P4X}
+
+\end{document}
